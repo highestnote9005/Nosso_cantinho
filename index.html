@@ -18,6 +18,7 @@
   <header>
     <div class="ava">💕</div>
     <div class="who"><b id="name">Amor</b><small id="stat"></small></div>
+    <button class="ib" id="callBtn" aria-label="Ligar">📞</button>
     <button class="ib" id="nudgeBtn" aria-label="Pensando em você">💭</button>
     <button class="ib" id="coupleBtn" aria-label="Nosso cantinho">💞</button>
     <button class="ib" id="darkBtn" aria-label="Modo escuro">🌙</button>
@@ -45,6 +46,7 @@
 <div class="modal" id="settings" hidden><div class="sheet" id="setBody"></div></div>
 <div class="modal" id="preview" hidden><div class="sheet"><h2>Enviar esta foto?</h2><img id="prevImg" alt="Prévia"><div class="chips" style="justify-content:flex-end"><button class="chip" id="cancelImg">Cancelar</button><button class="big" id="okImg">Enviar 💌</button></div></div></div>
 <div class="modal" id="couple" hidden><div class="sheet" id="coupleBody"></div></div>
+<div id="call" hidden><div class="ava" id="callAva">💕</div><h2 id="callName"></h2><p id="callStat" role="status"></p><audio id="remote" autoplay></audio><div class="chips"><button class="big" id="callYes">Atender</button><button class="chip" id="callMute">Silenciar</button><button class="big" id="callNo">Desligar</button></div></div>
 <div id="toast" role="status" hidden></div>
 <div class="modal" id="view" hidden><img id="viewImg" alt="Foto ampliada"></div>
 <div id="login" hidden><form id="loginForm"><div style="font-size:48px">💕</div><h2>Nosso Cantinho</h2>
@@ -57,6 +59,5 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script src="app.js"></script>
 <script src="extras.js"></script>
-<script src="sw.js"></script>
 </body>
 </html>
