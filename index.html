@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Nosso Cantinho</title>
+<meta name="theme-color" content="#ff6fa5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div><canvas id="fx"></canvas>
+<div id="app">
+  <header>
+    <div class="ava">💕</div>
+    <div class="who"><b id="name">Amor</b><small id="stat"></small></div>
+    <button class="ib" id="nudgeBtn" aria-label="Pensando em você">💭</button>
+    <button class="ib" id="coupleBtn" aria-label="Nosso cantinho">💞</button>
+    <button class="ib" id="darkBtn" aria-label="Modo escuro">🌙</button>
+    <button class="ib" id="setBtn" aria-label="Personalizar">🎨</button>
+    <button class="ib" id="outBtn" aria-label="Sair da sala" title="Sair da sala">🚪</button>
+  </header>
+  <div id="note" hidden></div>
+  <main id="msgs" aria-live="polite"></main>
+  <footer>
+    <div id="picker" hidden></div>
+    <div id="replyBar" class="strip" hidden><span id="replyTxt"></span><button class="chip" id="replyX">Cancelar</button></div>
+    <div id="recBar" class="strip" hidden><span id="recTime"></span><button class="chip" id="recX">Descartar</button></div>
+    <div id="bar">
+      <button class="ib" id="stkBtn" aria-label="Figurinhas e emojis">😊</button>
+      <button class="ib" id="imgBtn" aria-label="Enviar imagem">🖼️</button>
+      <button class="ib" id="micBtn" aria-label="Gravar áudio">🎤</button>
+      <textarea id="text" rows="1" placeholder="Mensagem"></textarea>
+      <button class="ib send" id="sendBtn" aria-label="Enviar">➤</button>
+    </div>
+  </footer>
+</div>
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fStk" accept="image/*" multiple hidden>
+<input type="file" id="fBg" accept="image/*" hidden>
+<div class="modal" id="settings" hidden><div class="sheet" id="setBody"></div></div>
+<div class="modal" id="preview" hidden><div class="sheet"><h2>Enviar esta foto?</h2><img id="prevImg" alt="Prévia"><div class="chips" style="justify-content:flex-end"><button class="chip" id="cancelImg">Cancelar</button><button class="big" id="okImg">Enviar 💌</button></div></div></div>
+<div class="modal" id="couple" hidden><div class="sheet" id="coupleBody"></div></div>
+<div id="toast" role="status" hidden></div>
+<div class="modal" id="view" hidden><img id="viewImg" alt="Foto ampliada"></div>
+<div id="login" hidden><form id="loginForm"><div style="font-size:48px">💕</div><h2>Nosso Cantinho</h2>
+  <input id="nick" placeholder="Seu nome ou apelido" maxlength="20" required>
+  <input id="code" placeholder="Código secreto da sala" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+  <button type="button" class="chip" id="gen">🎲 Criar um código novo</button>
+  <button class="big">Entrar na sala</button><small id="err">Os dois usam o mesmo código e nomes diferentes.</small></form></div>
+<div id="drop" hidden>Solte a imagem aqui 💖</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
