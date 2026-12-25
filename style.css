@@ -132,10 +132,23 @@ input[type=color]::-moz-color-swatch{border:2px dashed #fff;border-radius:50%}
 /* barra de rolagem e modo claro */
 :root{color-scheme:light}
 :root:has(body.dark){color-scheme:dark}
-#msgs,.sheet,#picker,#text{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent}
+/* sem setas: scrollbar-width/color anulariam o ::-webkit-scrollbar no Chrome, Edge e Opera */
+@supports not selector(::-webkit-scrollbar){#msgs,.sheet,#picker,#text{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,#888 55%,transparent);border-radius:99px}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
 body:not(.dark){--bg:#eef0f4;--mut:#636875}
 #app{background:color-mix(in srgb,var(--bg) 78%,transparent)}
 body:not(.dark) .row:not(.me) .bub:not(.stk){border:1px solid #dde0e7;box-shadow:0 1px 2px #0000001a}
 body:not(.dark) #text{background:#f0f2f5;border:1px solid #dde0e7}
 .bub.stk img{width:auto;height:auto;max-width:140px;max-height:140px;min-width:80px;border-radius:14px}
 .bub.stk img[src^="data:image/svg"]{width:130px;height:130px}
+/* modo claro suave */
+body:not(.dark){--bg:color-mix(in srgb,var(--c) 6%,#f7f5f2);--card:#fdfcfb;--txt:#45414d;--mut:#817c89;--line:#45414d12}
+body:not(.dark) #bg{opacity:.4}
+body:not(.dark) #app{background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 6px 24px #45414d0d}
+body:not(.dark) .row:not(.me) .bub:not(.stk){border:0;box-shadow:0 1px 2px #45414d14}
+body:not(.dark) .me .bub:not(.stk){background:color-mix(in srgb,var(--c) 28%,#fff);color:#2f2b36;box-shadow:none}
+body:not(.dark) .send,body:not(.dark) .send:hover{background:color-mix(in srgb,var(--c) 75%,#fff)}
+body:not(.dark) #text{background:#f3f1ef;border:1px solid transparent}
