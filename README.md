@@ -1,49 +1,34 @@
 # 💕 Nosso Cantinho
 
-Um chat privado para duas pessoas, feito em HTML, CSS e JavaScript puro. Sem cadastro e sem etapa de build.
+Um chat feito para duas pessoas. Sem cadastro: o casal combina um código secreto e entra na mesma sala.
 
-## Funções
+## Funcionalidades
 
-- Mensagens de texto, fotos, figurinhas e áudios de até 30 segundos
-- Responder mensagens, reagir com emojis e apagar para os dois
-- Botão "pensando em você", com corações e vibração (quando o aparelho permite)
+- Mensagens de texto, fotos, áudios e figurinhas
+- Chamada de voz
+- "Pensando em você", com um toque
 - Contador de dias juntos, datas especiais e álbum de fotos
-- Foto de perfil, temas, modo escuro, planos de fundo e efeitos
-- Backup cifrado das conversas
-
-## Como usar
-
-1. Abra o site.
-2. Uma pessoa toca em 🎲 para criar um código secreto e envia para a outra por um canal seguro.
-3. As duas entram com o **mesmo código** e **nomes diferentes**.
+- Cores, planos de fundo, efeitos e modo escuro
+- Backup das conversas
 
 ## Como funciona
 
-As mensagens são cifradas no aparelho (AES-GCM, com chave derivada do código por PBKDF2) e trocadas por dois brokers MQTT públicos (EMQX e HiveMQ). Cada aparelho guarda até 5.000 mensagens no IndexedDB.
+- **Cifragem:** o conteúdo é cifrado no aparelho com AES-GCM, com chave derivada do código secreto (PBKDF2).
+- **Mensagens:** passam por servidores MQTT públicos (EMQX e HiveMQ), já cifradas.
+- **Chamadas:** usam WebRTC, com o áudio direto entre os aparelhos.
 
-## Arquivos
+## Como usar
 
-| Arquivo | Conteúdo |
-|---|---|
-| `index.html` | Estrutura da página |
-| `style.css` | Aparência |
-| `app.js` | Conexão, criptografia e funções do chat |
-| `sw.js` | Abre o app ao tocar numa notificação |
-| `manifest.webmanifest`, `icon-*.png` | Adicionar à tela inicial |
+1. Publique os arquivos em um endereço com HTTPS, como o GitHub Pages.
+2. Abra o link nos dois aparelhos.
+3. Use o mesmo código secreto (mínimo de 12 caracteres) e nomes diferentes.
 
-## Rodar e publicar
+## Tecnologias
 
-Para testar no computador, sirva a pasta com um servidor local e acesse `http://localhost:8000`:
-
-```bash
-python -m http.server 8000
-```
-
-Para publicar, use qualquer hospedagem estática com HTTPS, como Netlify ou GitHub Pages.
+HTML, CSS e JavaScript puro, MQTT.js, WebRTC e Web Crypto API. Fonte Figtree (SIL Open Font License).
 
 ## Limitações
 
-- As notificações só chegam enquanto o app ainda está rodando.
-- Os brokers públicos não garantem a entrega nem a guarda das mensagens.
-- Os brokers não leem o conteúdo, mas os tópicos revelam os apelidos, além de horários e tamanhos.
-- Quem tiver o código secreto pode entrar na sala.
+- As chamadas usam apenas servidores STUN e podem não conectar em algumas redes.
+- Os servidores de mensagens são públicos e não garantem disponibilidade nem guardam o histórico para sempre.
+- Quem tiver o código da sala consegue entrar e ler as mensagens. Não o compartilhe.
