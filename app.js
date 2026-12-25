@@ -170,6 +170,9 @@ async function room(nick, code) {
       if (kind === 'p') {
         if (o.id === me || (peer && peer.seen > o.seen)) return;
         if (!peer) dirty = true; peer = o; status(); refresh();
+        // reenvia minha foto de perfil, caso o broker não a tenha guardado
+        const av = data.c.get('ava:' + me);
+        if (av && !resent.has(av.id)) { resent.add(av.id); publish('c/' + av.id, av); }
         // reenvia o que a outra pessoa talvez não tenha recebido
         for (const m of data.m.values()) if (m.from === me && !m.gone && m.ts > (o.read || 0) && m.ts < startedAt && !resent.has(m.id)) { resent.add(m.id); publish('m/' + m.id, m); }
       } else if (kind === 'x') {
@@ -473,7 +476,7 @@ function loadBackup() {
   };
   f.click();
 }
-const avaOf = mine => api.couple?.().find(i => i.id.startsWith('ava:') && (i.id === 'ava:' + api.me) === mine && safeImg(i.data))?.data;
+const avaOf = mine => api.couple?.().find(i => i.id === 'ava:' + (mine ? api.me : other) && safeImg(i.data))?.data;
 function setAva(node, data) {
   node.style.backgroundImage = data ? `url("${data}")` : '';
   node.textContent = data ? '' : '💕';
