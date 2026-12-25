@@ -180,9 +180,6 @@ async function room(nick, code) {
         seenNudge.add(o.id); burst('♥'); navigator.vibrate?.([200,100,200,100,400]);
         toast(`${peer?.name || 'Seu amor'} está pensando em você 💕`);
         if (document.hidden) notify('Pensando em você 💕');
-      } else if (kind === 'k') {
-        if (o.from === me || seenNudge.has(o.id) || Math.abs(Date.now() - o.ts) > 120000) return;
-        seenNudge.add(o.id); onCall(o);
       } else if (kind === 'c') { put(kind, o);
       } else if (kind === 'm' || kind === 's') {
         const isNew = put(kind, o);
@@ -201,7 +198,6 @@ async function room(nick, code) {
   return {
     ping,
     more: refresh,
-    signal: async x => { const body = await seal({ ...x, id:uid(), from:me, ts:Date.now() }); clients.forEach(c => c.publish(root + '/k/' + encodeURIComponent(me), body, { qos:1 })); },
     me,
     react: (id, emoji) => {
       const o = data.m.get(id); if (!o) return;
@@ -358,85 +354,6 @@ $('nudgeBtn').onclick = async () => {
   $('nudgeBtn').disabled = true; setTimeout(() => $('nudgeBtn').disabled = false, 10000);
   await api.nudge(); toast('Carinho enviado 💭');
 };
-
-/* chamada de voz (WebRTC): o sinal vai cifrado pela sala, o áudio vai direto entre os aparelhos */
-let call = null;
-const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'] }] };
-function callUI(stat, ringing) {
-  $('call').hidden = false; $('callName').textContent = $('name').textContent; setAva($('callAva'), avaOf(false));
-  $('callStat').textContent = stat; $('callYes').hidden = !ringing; $('callMute').hidden = ringing;
-  $('callNo').textContent = ringing ? 'Recusar' : 'Desligar';
-}
-function endCall(msg) {
-  const c = call; if (!c) return; call = null;
-  clearTimeout(c.timer); clearInterval(c.clock); c.stream?.getTracks().forEach(t => t.stop()); c.pc?.close();
-  $('remote').srcObject = null; $('call').hidden = true; $('callMute').textContent = 'Silenciar'; navigator.vibrate?.(0);
-  if (msg) toast(msg);
-}
-function hangUp() { if (call) api.signal({ call:call.id, t:'end' }); endCall('Chamada encerrada'); }
-async function peerFor(c) {
-  c.stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-  if (call !== c) { c.stream.getTracks().forEach(t => t.stop()); throw new Error('cancelada'); }
-  const pc = c.pc = new RTCPeerConnection(ICE);
-  c.stream.getTracks().forEach(t => pc.addTrack(t, c.stream));
-  pc.ontrack = e => { $('remote').srcObject = e.streams[0]; $('remote').play().catch(() => {}); };
-  pc.onconnectionstatechange = () => {
-    if (call !== c) return;
-    if (pc.connectionState === 'connected' && !c.clock) {
-      clearTimeout(c.timer); let s = 0;
-      const show = () => callUI(`Em chamada ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);
-      show(); c.clock = setInterval(() => { s++; show(); }, 1000);
-    }
-    if (pc.connectionState === 'failed') { api.signal({ call:c.id, t:'end' }); endCall('Não consegui conectar. Tentem em outra rede.'); }
-  };
-  return pc;
-}
-async function localSdp(pc, desc) {
-  await pc.setLocalDescription(desc);
-  await new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && ok(); setTimeout(ok, 3000); });
-  return pc.localDescription.sdp;
-}
-const failCall = (c, e) => { if (call !== c) return; console.warn(e); api.signal({ call:c.id, t:'end' }); endCall('Não consegui iniciar. Confira a permissão do microfone.'); };
-$('callBtn').onclick = async () => {
-  if (call || !api.signal) return;
-  if (rec) return toast('Termine o áudio antes de ligar.');
-  const c = call = { id:String(Date.now()) };
-  callUI('Chamando...');
-  c.timer = setTimeout(() => { api.signal({ call:c.id, t:'end' }); endCall('Ninguém atendeu'); }, 45000);
-  try {
-    const pc = await peerFor(c);
-    const sdp = await localSdp(pc, await pc.createOffer());
-    if (call === c) await api.signal({ call:c.id, t:'offer', sdp });
-  } catch (e) { failCall(c, e); }
-};
-$('callYes').onclick = async () => {
-  const c = call; if (!c?.offer || c.answering) return; c.answering = true;
-  clearTimeout(c.timer); navigator.vibrate?.(0); callUI('Conectando...');
-  c.timer = setTimeout(() => { hangUp(); toast('Não consegui conectar.'); }, 30000);
-  try {
-    const pc = await peerFor(c);
-    await pc.setRemoteDescription({ type:'offer', sdp:c.offer });
-    const sdp = await localSdp(pc, await pc.createAnswer());
-    if (call === c) await api.signal({ call:c.id, t:'answer', sdp });
-  } catch (e) { failCall(c, e); }
-};
-$('callNo').onclick = hangUp;
-$('callMute').onclick = () => {
-  const t = call?.stream?.getAudioTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('callMute').textContent = t.enabled ? 'Silenciar' : 'Ativar microfone';
-};
-function onCall(o) {
-  if (o.t === 'offer') {
-    if (call || rec) return api.signal({ call:o.call, t:'busy' });
-    const c = call = { id:o.call, offer:o.sdp };
-    callUI('Chamada de voz recebida', true); navigator.vibrate?.([600,400,600,400,600]);
-    if (document.hidden) notify('Chamada de voz 📞');
-    c.timer = setTimeout(() => endCall('Chamada perdida'), 45000);
-  } else if (call?.id === o.call) {
-    if (o.t === 'answer') { callUI('Conectando...'); call.pc?.setRemoteDescription({ type:'answer', sdp:o.sdp }).catch(e => console.warn(e)); }
-    else endCall(o.t === 'busy' ? 'Seu amor está ocupado' : 'Chamada encerrada');
-  }
-}
 
 /* nosso cantinho */
 const dayNum = (y, m, d) => Date.UTC(y, m, d) / 864e5;
@@ -611,8 +528,7 @@ $('setBtn').onclick = () => { drawSettings(); $('settings').hidden = false; };
 $('settings').onclick = e => { if (e.target === $('settings')) $('settings').hidden = true; };
 function leave() {
   if (!api.logout || !confirm('Sair da sala? Para voltar, vocês precisam do mesmo código secreto.')) return;
-  if (call) hangUp();
-  setTimeout(() => api.logout(), 300);
+  api.logout();
 }
 $('outBtn').onclick = leave;
 $('darkBtn').onclick = () => { look.dark = !look.dark; save(); };
